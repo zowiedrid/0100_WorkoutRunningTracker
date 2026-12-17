@@ -43,6 +43,6 @@ Seed membuat 20 gerakan global dan akun admin demo: `admin@fitlog.app` / `admin1
 - [x] Minggu 3: CRUDS backend
 - [x] Minggu 4: data layer Android
 - [x] Minggu 5: login dan register
-- [ ] Minggu 6: beranda, latihan, catat sesi
+- [x] Minggu 6: beranda, latihan, catat sesi
 - [ ] Minggu 7: rekor gerakan dan lari
 - [ ] Minggu 8: profil, admin, finalisasi
