@@ -1,28 +1,34 @@
 package com.fitlog.app.ui.nav
 
+import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.fitlog.app.ui.auth.LoginScreen
 import com.fitlog.app.ui.auth.RegisterScreen
 import com.fitlog.app.ui.components.FitBottomBar
 import com.fitlog.app.ui.components.bottomTabs
+import com.fitlog.app.ui.home.HomeScreen
 import com.fitlog.app.ui.theme.Fit
+import com.fitlog.app.ui.workout.LogSessionScreen
+import com.fitlog.app.ui.workout.SessionDetailScreen
+import com.fitlog.app.ui.workout.SplitDetailScreen
+import com.fitlog.app.ui.workout.WorkoutScreen
 
 /** Seluruh navigasi memakai Navigation Compose (NavHost) dalam satu Activity. */
 object Routes {
@@ -53,6 +59,7 @@ private fun NavHostController.goLogin() = navigate(Routes.LOGIN) { popUpTo(0) { 
 fun AppNav() {
     val nav = rememberNavController()
     val container = appContainer()
+    val context = LocalContext.current
     val user by container.tokens.user.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
@@ -81,11 +88,26 @@ fun AppNav() {
                     onBack = { nav.popBackStack() },
                 )
             }
-            // Placeholder sementara hingga layar Beranda selesai di Minggu 6
             composable(Routes.HOME) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Beranda (${user?.name.orEmpty()})", color = Fit.Text)
-                }
+                HomeScreen(onStart = { nav.navigate(Routes.log(it)) }, onOpenRecord = { nav.navigate(Routes.record(it)) }, onSeeRecords = { nav.goTab(Routes.RECORDS) })
+            }
+            composable(Routes.WORKOUT) {
+                WorkoutScreen(onOpenSplit = { nav.navigate(Routes.split(it)) }, onOpenSession = { nav.navigate(Routes.session(it)) })
+            }
+
+            composable("split/{split}", listOf(navArgument("split") { type = NavType.StringType })) { e ->
+                val s = e.arguments?.getString("split").orEmpty()
+                SplitDetailScreen(s, onBack = { nav.popBackStack() }, onLog = { nav.navigate(Routes.log(s)) }, onOpenRecord = { nav.navigate(Routes.record(it)) })
+            }
+            composable("log/{split}", listOf(navArgument("split") { type = NavType.StringType })) { e ->
+                val s = e.arguments?.getString("split").orEmpty()
+                LogSessionScreen(s, onBack = { nav.popBackStack() }, onSaved = { newPb ->
+                    Toast.makeText(context, if (newPb > 0) "Sesi tersimpan · $newPb PB baru!" else "Sesi tersimpan", Toast.LENGTH_SHORT).show()
+                    nav.navigate(Routes.WORKOUT) { popUpTo(Routes.HOME) }
+                })
+            }
+            composable("session/{id}", listOf(navArgument("id") { type = NavType.IntType })) { e ->
+                SessionDetailScreen(e.arguments?.getInt("id") ?: 0, onBack = { nav.popBackStack() })
             }
         }
     }
