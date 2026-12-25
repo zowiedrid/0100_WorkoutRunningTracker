@@ -26,6 +26,8 @@ import com.fitlog.app.ui.components.bottomTabs
 import com.fitlog.app.ui.home.HomeScreen
 import com.fitlog.app.ui.records.RecordDetailScreen
 import com.fitlog.app.ui.records.RecordsScreen
+import com.fitlog.app.ui.runs.AddRunScreen
+import com.fitlog.app.ui.runs.RunsScreen
 import com.fitlog.app.ui.theme.Fit
 import com.fitlog.app.ui.workout.LogSessionScreen
 import com.fitlog.app.ui.workout.SessionDetailScreen
@@ -97,6 +99,7 @@ fun AppNav() {
                 WorkoutScreen(onOpenSplit = { nav.navigate(Routes.split(it)) }, onOpenSession = { nav.navigate(Routes.session(it)) })
             }
             composable(Routes.RECORDS) { RecordsScreen(onOpen = { nav.navigate(Routes.record(it)) }) }
+            composable(Routes.RUNS) { RunsScreen(onAdd = { nav.navigate(Routes.runForm(null)) }, onEdit = { nav.navigate(Routes.runForm(it)) }) }
 
             composable("split/{split}", listOf(navArgument("split") { type = NavType.StringType })) { e ->
                 val s = e.arguments?.getString("split").orEmpty()
@@ -114,6 +117,10 @@ fun AppNav() {
             }
             composable("record/{id}", listOf(navArgument("id") { type = NavType.IntType })) { e ->
                 RecordDetailScreen(e.arguments?.getInt("id") ?: 0, onBack = { nav.popBackStack() })
+            }
+            composable("runform?runId={runId}", listOf(navArgument("runId") { type = NavType.IntType; defaultValue = -1 })) { e ->
+                val id = e.arguments?.getInt("runId") ?: -1
+                AddRunScreen(runId = id.takeIf { it > 0 }, onBack = { nav.popBackStack() })
             }
         }
     }
