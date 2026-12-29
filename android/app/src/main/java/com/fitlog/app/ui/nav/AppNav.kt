@@ -24,6 +24,8 @@ import com.fitlog.app.ui.auth.RegisterScreen
 import com.fitlog.app.ui.components.FitBottomBar
 import com.fitlog.app.ui.components.bottomTabs
 import com.fitlog.app.ui.home.HomeScreen
+import com.fitlog.app.ui.profile.AdminExercisesScreen
+import com.fitlog.app.ui.profile.ProfileScreen
 import com.fitlog.app.ui.records.RecordDetailScreen
 import com.fitlog.app.ui.records.RecordsScreen
 import com.fitlog.app.ui.runs.AddRunScreen
@@ -100,6 +102,7 @@ fun AppNav() {
             }
             composable(Routes.RECORDS) { RecordsScreen(onOpen = { nav.navigate(Routes.record(it)) }) }
             composable(Routes.RUNS) { RunsScreen(onAdd = { nav.navigate(Routes.runForm(null)) }, onEdit = { nav.navigate(Routes.runForm(it)) }) }
+            composable(Routes.PROFILE) { ProfileScreen(onAdmin = { nav.navigate(Routes.ADMIN) }, onLoggedOut = { nav.goLogin() }) }
 
             composable("split/{split}", listOf(navArgument("split") { type = NavType.StringType })) { e ->
                 val s = e.arguments?.getString("split").orEmpty()
@@ -121,6 +124,11 @@ fun AppNav() {
             composable("runform?runId={runId}", listOf(navArgument("runId") { type = NavType.IntType; defaultValue = -1 })) { e ->
                 val id = e.arguments?.getInt("runId") ?: -1
                 AddRunScreen(runId = id.takeIf { it > 0 }, onBack = { nav.popBackStack() })
+            }
+            // Role-based: hanya admin yang melihat tombol menuju layar ini, dan server tetap memvalidasi peran
+            composable(Routes.ADMIN) {
+                if (user?.isAdmin == true) AdminExercisesScreen(onBack = { nav.popBackStack() })
+                else LaunchedEffect(Unit) { nav.popBackStack() }
             }
         }
     }
