@@ -112,7 +112,10 @@ fun AppNav() {
                 val s = e.arguments?.getString("split").orEmpty()
                 LogSessionScreen(s, onBack = { nav.popBackStack() }, onSaved = { newPb ->
                     Toast.makeText(context, if (newPb > 0) "Sesi tersimpan · $newPb PB baru!" else "Sesi tersimpan", Toast.LENGTH_SHORT).show()
-                    nav.navigate(Routes.WORKOUT) { popUpTo(Routes.HOME) }
+                    // Bersihkan layar catat/split dulu, baru pindah tab. Tanpa ini, status tab yang
+                    // tersimpan ikut memulihkan tumpukan lama sehingga tombol Beranda kembali ke Latihan.
+                    nav.popBackStack(Routes.HOME, inclusive = false)
+                    nav.goTab(Routes.WORKOUT)
                 })
             }
             composable("session/{id}", listOf(navArgument("id") { type = NavType.IntType })) { e ->
